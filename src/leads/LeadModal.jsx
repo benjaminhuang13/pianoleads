@@ -29,20 +29,16 @@ function normalizeValue(key, val) {
 }
 
 export default function LeadModal({ lead, onClose, onSaved }) {
-  const [form, setForm] = useState({});
+  // The parent sets key={lead.id}, so this starts fresh for each lead
+  const [form, setForm] = useState(() => ({
+    ...lead,
+    sources: lead.sources ?? [],
+    domain_created: lead.domain_created ? lead.domain_created.slice(0, 10) : '',
+  }));
   const [errors, setErrors] = useState({});
   const [toast, setToast] = useState(null);
   const { mutateAsync, isPending } = useUpdateLead();
   const { data: salesReps = [], isError: repsError } = useSalesReps();
-
-  useEffect(() => {
-    setForm({
-      ...lead,
-      sources: lead.sources ?? [],
-      domain_created: lead.domain_created ? lead.domain_created.slice(0, 10) : '',
-    });
-    setErrors({});
-  }, [lead]);
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));

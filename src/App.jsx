@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AuthProvider, useAuth } from "./AuthContext";
+import { AuthProvider } from "./AuthContext";
+import { useAuth } from "./useAuth";
 import Header from "./Header";
 import LeadsPage from "./leads/LeadsPage";
 import HomeDemo from "./HomeDemo";
@@ -24,7 +25,7 @@ function AppContent() {
   });
 
   function handleNav(id) {
-    window.location.hash = id;
+    window.location.assign(`#${id}`);
     setActivePage(id);
   }
   const year = new Date().getFullYear();

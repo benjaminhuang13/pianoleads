@@ -249,6 +249,7 @@ export default function LeadsPage() {
 
       {selectedLead && (
         <LeadModal
+          key={selectedLead.id}
           lead={selectedLead}
           onClose={() => setSelectedLead(null)}
           onSaved={(updated) => setSelectedLead(updated)}

@@ -1,4 +1,4 @@
-import { useAuth } from "./AuthContext";
+import { useAuth } from "./useAuth";
 import { firebaseReady } from "./firebase";
 import "./Header.css";
 

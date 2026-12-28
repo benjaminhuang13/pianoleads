@@ -8,7 +8,6 @@ const FAKE_LEADS = [
   { name: "Excellence Music School", rating: "5.0", reviews: 14 },
 ];
 
-const PHASES = ["typing", "searching", "results", "pause"];
 const PHASE_MS = {
   typing: CITY.length * 80,
   searching: 500,

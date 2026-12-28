@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { auth, googleProvider, db, firebaseReady } from "./firebase";
+import { AuthContext } from "./useAuth";
 
-const AuthContext = createContext(null);
 const IDLE_TIMEOUT_MS = 60 * 60 * 1000;
 
 export function AuthProvider({ children }) {
@@ -66,10 +66,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (ctx === null) throw new Error("useAuth must be used inside AuthProvider");
-  return ctx;
 }
