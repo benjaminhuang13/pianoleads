@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { auth, googleProvider, db, firebaseReady } from "./firebase";
 
 const AuthContext = createContext(null);

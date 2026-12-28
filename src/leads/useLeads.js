@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  collection, query, orderBy, limit, startAfter, where, getDocs, getDocsFromServer, updateDoc, doc, getCountFromServer,
-} from 'firebase/firestore';
+  collection, query, orderBy, limit, startAfter, where, getDocs, updateDoc, doc, getCount,
+} from 'firebase/firestore/lite';
 import { db } from '../firebase';
 
 const PAGE_SIZE = 50;
@@ -13,8 +13,7 @@ async function fetchPage(pageParam, filters = {}) {
   if (filters.source)      constraints.push(where('source',      '==', filters.source));
   if (filters.assigned_to) constraints.push(where('assigned_to', '==', filters.assigned_to));
   if (pageParam) constraints.push(startAfter(pageParam));
-  // Server read only: a failed request must show an error, not an empty cache
-  const snap = await getDocsFromServer(query(collection(db, 'leads'), ...constraints));
+  const snap = await getDocs(query(collection(db, 'leads'), ...constraints));
   const leads = snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((l) => l.is_valid_lead !== false && l.deleted !== true);
@@ -40,8 +39,8 @@ export function useTotalLeadCount() {
     queryFn: async () => {
       const leads = collection(db, 'leads');
       const [all, deleted] = await Promise.all([
-        getCountFromServer(leads),
-        getCountFromServer(query(leads, where('deleted', '==', true))),
+        getCount(leads),
+        getCount(query(leads, where('deleted', '==', true))),
       ]);
       return all.data().count - deleted.data().count;
     },
