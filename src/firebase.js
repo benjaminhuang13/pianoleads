@@ -21,5 +21,7 @@ if (firebaseReady) {
   })
   auth = getAuth(app)
   googleProvider = new GoogleAuthProvider()
+  // Always show the account chooser instead of reusing the signed-in Google account
+  googleProvider.setCustomParameters({ prompt: 'select_account' })
   db = getFirestore(app)
 }
