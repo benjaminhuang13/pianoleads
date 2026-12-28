@@ -6,7 +6,7 @@ export const SOURCE_TYPE = [
   'domain_crawl', 'manual',
 ];
 
-export const TERRITORY = ['nyc_metro', 'long_island', 'north_jersey'];
+export const TERRITORY = ['nyc_metro', 'long_island', 'north_jersey', 'connecticut'];
 
 export const READ_ONLY = new Set([
   'id', 'google_place_id', 'rating', 'review_count',

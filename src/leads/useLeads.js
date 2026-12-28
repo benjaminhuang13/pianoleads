@@ -16,7 +16,7 @@ async function fetchPage(pageParam, filters = {}) {
   const snap = await getDocs(query(collection(db, 'leads'), ...constraints));
   const leads = snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
-    .filter((l) => l.is_valid_lead !== false);
+    .filter((l) => l.is_valid_lead !== false && l.deleted !== true);
   return {
     leads,
     lastDoc: snap.docs[snap.docs.length - 1] ?? null,
@@ -37,8 +37,12 @@ export function useTotalLeadCount() {
   return useQuery({
     queryKey: ['leads_total_count'],
     queryFn: async () => {
-      const snap = await getCountFromServer(collection(db, 'leads'));
-      return snap.data().count;
+      const leads = collection(db, 'leads');
+      const [all, deleted] = await Promise.all([
+        getCountFromServer(leads),
+        getCountFromServer(query(leads, where('deleted', '==', true))),
+      ]);
+      return all.data().count - deleted.data().count;
     },
     enabled: Boolean(db),
     staleTime: 5 * 60 * 1000,
@@ -67,6 +71,9 @@ export function useUpdateLead() {
       });
       return id;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['leads'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['leads'] });
+      qc.invalidateQueries({ queryKey: ['leads_total_count'] });
+    },
   });
 }

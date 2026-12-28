@@ -95,6 +95,17 @@ export default function LeadModal({ lead, onClose, onSaved }) {
     }
   }
 
+  async function handleDelete() {
+    const name = lead.studio_name || lead.teacher_name || 'this lead';
+    if (!window.confirm(`Delete ${name}? It will be hidden from the leads list.`)) return;
+    try {
+      await mutateAsync({ id: lead.id, changes: { deleted: true } });
+      onClose();
+    } catch (err) {
+      setToast({ msg: `Delete failed: ${err.message}`, type: 'error' });
+    }
+  }
+
   return (
     <>
       <div className="modal-backdrop" onClick={onClose} />
@@ -257,6 +268,7 @@ export default function LeadModal({ lead, onClose, onSaved }) {
         </div>
 
         <div className="modal-footer">
+          <button className="btn-ghost btn-delete" onClick={handleDelete} disabled={isPending}>Delete</button>
           <button className="btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn-primary" onClick={handleSave} disabled={isPending} style={!hasChanges ? { opacity: 0.35, cursor: 'default' } : undefined}>
             {isPending ? 'Saving…' : 'Save changes'}
