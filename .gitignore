@@ -11,3 +11,6 @@ env/
 *service-account*.json
 *.log
 .claude/
+
+# Build output (npm run deploy publishes it to gh-pages)
+dist/
