@@ -95,6 +95,7 @@ export default function LeadsPage() {
   const [assignedFilter, setAssignedFilter] = useState('');
   const [sorting, setSorting] = useState([{ id: 'found_at', desc: true }]);
   const [selectedLead, setSelectedLead] = useState(null);
+  const [loadingAll, setLoadingAll] = useState(false);
 
   const search = useDebounce(searchRaw, 300);
 
@@ -133,6 +134,18 @@ export default function LeadsPage() {
     columnResizeMode: 'onChange',
   });
 
+  async function loadAll() {
+    setLoadingAll(true);
+    try {
+      let result;
+      do {
+        result = await fetchNextPage();
+      } while (result.hasNextPage && !result.isError);
+    } finally {
+      setLoadingAll(false);
+    }
+  }
+
   if (!db) return <div className="leads-message leads-error">Firebase not configured.</div>;
   if (isLoading) return <div className="leads-message">Loading leads…</div>;
   if (isError) return <div className="leads-message leads-error">Failed to load leads: {error?.code} {error?.message}</div>;
@@ -144,10 +157,9 @@ export default function LeadsPage() {
           <h2 className="leads-title">Leads</h2>
           <div className="leads-title-meta">
             <span className="leads-count">
-              {filtered.length !== allLeads.length
-                ? `${filtered.length} / ${allLeads.length}`
-                : allLeads.length}{' '}
-              {totalCount != null && ` out of ${totalCount.toLocaleString()} loaded`}
+              {filtered.length !== allLeads.length && `${filtered.length} shown · `}
+              {allLeads.length.toLocaleString()} loaded
+              {totalCount != null && ` of ${totalCount.toLocaleString()}`}
             </span>
             <button className="leads-export" onClick={() => exportCSV(filtered)}>Export CSV</button>
           </div>
@@ -188,6 +200,12 @@ export default function LeadsPage() {
           )}
         </div>
       </div>
+
+      {search && hasNextPage && (
+        <div className="leads-message">
+          Search and export only cover loaded leads. Use “Load all” below to include every lead.
+        </div>
+      )}
 
       <div className="leads-table-wrap">
         <table className="leads-table" style={{ width: table.getTotalSize() }}>
@@ -241,8 +259,11 @@ export default function LeadsPage() {
 
       {hasNextPage && (
         <div className="leads-load-more">
-          <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+          <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage || loadingAll}>
             {isFetchingNextPage ? 'Loading…' : `Load more (${allLeads.length} loaded)`}
+          </button>{' '}
+          <button onClick={loadAll} disabled={isFetchingNextPage || loadingAll}>
+            {loadingAll ? 'Loading all…' : 'Load all'}
           </button>
         </div>
       )}
