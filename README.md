@@ -31,3 +31,11 @@ npm run deploy
 ```
 
 Builds and pushes `dist/` to the `gh-pages` branch on GitHub. GitHub Pages serves from that branch automatically.
+
+## Future Work
+
+- Limit in `firestore.rules` which lead fields the web app can change. A whitelisted user can currently change any field.
+- Warn before closing the lead editor with unsaved changes.
+- Reload only the saved lead after an edit, not every loaded page (saves Firestore reads).
+- Search and filter without having to load every lead first.
+- Split the JavaScript bundle so the first page load is smaller.
