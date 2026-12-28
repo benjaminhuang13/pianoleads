@@ -106,7 +106,7 @@ export default function LeadsPage() {
     [statusFilter, territoryFilter, sourceFilter, assignedFilter],
   );
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useLeads(dbFilters);
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } = useLeads(dbFilters);
 
   const allLeads = useMemo(
     () => data?.pages.flatMap((p) => p.leads) ?? [],
@@ -135,7 +135,7 @@ export default function LeadsPage() {
 
   if (!db) return <div className="leads-message leads-error">Firebase not configured.</div>;
   if (isLoading) return <div className="leads-message">Loading leads…</div>;
-  if (isError) return <div className="leads-message leads-error">Failed to load leads.</div>;
+  if (isError) return <div className="leads-message leads-error">Failed to load leads: {error?.code} {error?.message}</div>;
 
   return (
     <div className="leads-page">

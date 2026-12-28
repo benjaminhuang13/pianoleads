@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  collection, query, orderBy, limit, startAfter, where, getDocs, updateDoc, doc, getCountFromServer,
+  collection, query, orderBy, limit, startAfter, where, getDocs, getDocsFromServer, updateDoc, doc, getCountFromServer,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
@@ -13,7 +13,8 @@ async function fetchPage(pageParam, filters = {}) {
   if (filters.source)      constraints.push(where('source',      '==', filters.source));
   if (filters.assigned_to) constraints.push(where('assigned_to', '==', filters.assigned_to));
   if (pageParam) constraints.push(startAfter(pageParam));
-  const snap = await getDocs(query(collection(db, 'leads'), ...constraints));
+  // Server read only: a failed request must show an error, not an empty cache
+  const snap = await getDocsFromServer(query(collection(db, 'leads'), ...constraints));
   const leads = snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((l) => l.is_valid_lead !== false && l.deleted !== true);
