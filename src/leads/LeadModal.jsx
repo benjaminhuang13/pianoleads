@@ -179,13 +179,13 @@ export default function LeadModal({ lead, onClose, onSaved }) {
               </Field>
               <Field label="Territory">
                 <select value={form.territory ?? ''} onChange={(e) => set('territory', e.target.value)}>
-                  <option value="">—</option>
+                  {!lead.territory && <option value="">—</option>}
                   {TERRITORY.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </Field>
               <Field label="Primary source">
                 <select value={form.source ?? ''} onChange={(e) => set('source', e.target.value)}>
-                  <option value="">—</option>
+                  {!lead.source && <option value="">—</option>}
                   {SOURCE_TYPE.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </Field>
@@ -258,7 +258,7 @@ export default function LeadModal({ lead, onClose, onSaved }) {
                   value={form.is_valid_lead === true ? 'true' : form.is_valid_lead === false ? 'false' : ''}
                   onChange={(e) => set('is_valid_lead', e.target.value === 'true' ? true : e.target.value === 'false' ? false : null)}
                 >
-                  <option value="">—</option>
+                  {lead.is_valid_lead == null && <option value="">—</option>}
                   <option value="true">Yes</option>
                   <option value="false">No</option>
                 </select>
