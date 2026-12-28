@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { useLeads, useSalesReps, useTotalLeadCount } from './useLeads';
 import { formatPhone, formatDate } from './utils';
+import { toCSV } from './csv';
 import { LEAD_STATUS, SOURCE_TYPE, TERRITORY } from './constants';
 import LeadModal from './LeadModal';
 import { db } from '../firebase';
@@ -73,18 +74,13 @@ function useDebounce(value, delay) {
   return debounced;
 }
 
-const CSV_COLS = ['studio_name','teacher_name','phone','email','website','address','zip_code','status','territory','source','assigned_to','notes'];
-
 function exportCSV(leads) {
-  const rows = leads.map((l) => CSV_COLS.map((c) => {
-    const s = String(l[c] ?? '');
-    return JSON.stringify(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
-  }).join(','));
-  const csv = [CSV_COLS.join(','), ...rows].join('\n');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  // The BOM tells Excel the file is UTF-8
+  a.href = URL.createObjectURL(new Blob(['\uFEFF', toCSV(leads)], { type: 'text/csv;charset=utf-8' }));
   a.download = 'leads.csv';
   a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 export default function LeadsPage() {
